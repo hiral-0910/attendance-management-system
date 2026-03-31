@@ -1,0 +1,77 @@
+// const cron = require('node-cron');
+// const { Op } = require('sequelize');
+// const { Class } = require('../models');
+
+// // ─────────────────────────────────────────────────────────────────────────────
+// // AUTO-EXPIRE CLASSES CRON JOB
+// // Runs every hour — marks classes as isExpired = true
+// // when more than 2 days have passed since classDate + startTime
+// //
+// // ✅ Attendance records are NEVER deleted — only the class is marked expired
+// // ✅ Expired classes are hidden from active lists
+// // ✅ Reports still work because attendance is queried independently
+// // ─────────────────────────────────────────────────────────────────────────────
+// const startCronJobs = () => {
+
+//   // Run every hour at minute 0  e.g. 10:00, 11:00, 12:00...
+//   cron.schedule('0 * * * *', async () => {
+//     try {
+//       const now = new Date();
+
+//       // Find all active non-expired classes that have classDate + startTime set
+//       const classes = await Class.findAll({
+//         where: {
+//           isActive:   true,
+//           isExpired:  false,
+//           classDate:  { [Op.ne]: null },
+//           startTime:  { [Op.ne]: null },
+//         },
+//         attributes: ['id', 'name', 'classDate', 'startTime'],
+//       });
+
+//       let expiredCount = 0;
+
+//       for (const cls of classes) {
+//         const classStart = new Date(`${cls.classDate}T${cls.startTime}`);
+//         const diffMs   = now - classStart;
+//         const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+//         if (diffDays > 2) {
+//           await cls.update({ isExpired: true });
+//           expiredCount++;
+//           console.log(`⏰ Class "${cls.name}" (ID: ${cls.id}) marked as expired`);
+//         }
+//       }
+
+//       if (expiredCount > 0) {
+//         console.log(`✅ Cron: ${expiredCount} class(es) marked as expired`);
+//       }
+
+//     } catch (err) {
+//       console.error('❌ Cron job error:', err.message);
+//     }
+//   });
+
+//   console.log('⏰ Cron job started — checks for expired classes every hour');
+// };
+
+// module.exports = { startCronJobs };
+
+
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CRON JOBS
+// ✅ Class expiry removed — classes stay visible forever
+// ✅ Attendance is locked in the controller based on 2-day rule
+// ✅ No cron job needed anymore — locking is checked on every request
+// ─────────────────────────────────────────────────────────────────────────────
+
+const startCronJobs = () => {
+  // No cron jobs needed — attendance locking is handled
+  // directly in attendanceController.markAttendance
+  // by checking: (now - classStart) > 2 days
+  console.log('✅ Attendance locking is handled per-request (no cron needed)');
+};
+
+module.exports = { startCronJobs };
